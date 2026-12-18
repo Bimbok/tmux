@@ -1,178 +1,175 @@
-# Bimbok Tmux Config
+<div align="center">
 
-Opinionated `tmux` setup with a custom status theme, fast navigation, popup/session helpers, and local screenshots that match the current config.
+# Tmux Configuration
+
+Opinionated `tmux` configuration with a custom Matugen-aware status theme, Vim-style navigation, SessionX and Floax popups, and seamless clipboard and truecolor support.
+
+![Prefix](https://img.shields.io/badge/Prefix-Ctrl_+_Space-d3869b?style=flat-square&labelColor=282828)
+![Shell](https://img.shields.io/badge/Shell-Zsh-b8bb26?style=flat-square&labelColor=282828)
+![Theme](https://img.shields.io/badge/Theme-bimbok--theme-fabd2f?style=flat-square&labelColor=282828)
+![Branch](https://img.shields.io/badge/Branch-arch-d3869b?style=flat-square&labelColor=282828)
+
+[Screenshots](#screenshots) | [Overview](#overview) | [Custom Theme](#custom-theme) | [Plugins](#plugins) | [Keymaps](#keymaps) | [Installation](#installation)
+
+---
 
 ## Screenshots
 
-![Main tmux view](Sample/2026-04-24-131822_hyprshot.png)
-![Session/file picker view](Sample/2026-04-24-131926_hyprshot.png)
-![Session switcher view](Sample/2026-04-24-131947_hyprshot.png)
-![Updated dashboard view](Sample/2026-04-24-133313_hyprshot.png)
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="Sample/2026-04-24-131822_hyprshot.png" alt="Main tmux view" /><br />
+      <sub><b>Main Workspace</b> &mdash; status theme and pane borders</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="Sample/2026-04-24-131926_hyprshot.png" alt="Session and file picker view" /><br />
+      <sub><b>Picker Overlay</b> &mdash; interactive popup workflow</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="Sample/2026-04-24-131947_hyprshot.png" alt="Session switcher view" /><br />
+      <sub><b>Session Switcher</b> &mdash; SessionX preview navigation</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="Sample/2026-04-24-133313_hyprshot.png" alt="Updated dashboard view" /><br />
+      <sub><b>Dashboard View</b> &mdash; full tmux environment</sub>
+    </td>
+  </tr>
+</table>
 
-## What This Config Does
+---
 
-### Core tmux behavior
+## Overview
 
-- Uses `tmux-256color` and enables truecolor for `xterm*` and `xterm-kitty`.
-- Enables mouse support.
-- Sets `status-interval` to `2` seconds.
-- Keeps `50000` lines of scrollback history.
-- Sets `escape-time` to `0` for faster key handling.
-- Turns on automatic window renaming and window renumbering.
-- Places the status bar at the bottom.
-- Enables focus events.
-- Starts windows and panes at index `1`.
-- Uses `/bin/zsh` as the default shell.
-- Watches background windows for bell and activity events and shows visual alerts.
-- Enables terminal passthrough support.
-- Preserves `TERM` and `TERM_PROGRAM` in the tmux environment.
-- Lets you reload the config with `Prefix + r`.
+| Area | Configuration |
+| :---: | :---: |
+| **Terminal & Color** | `tmux-256color` with truecolor overrides for `xterm*` and `xterm-kitty`, plus `allow-passthrough on` |
+| **Core Behavior** | `mouse on`, `escape-time 0`, `history-limit 50000`, `status-interval 2`, `focus-events on` |
+| **Indexing & Naming** | `base-index 1`, `pane-base-index 1`, `automatic-rename on`, `renumber-windows on` |
+| **Status & Alerts** | Bottom status bar (`Prefix + z` to toggle), visual bell and activity monitoring enabled |
+| **Shell & Environment** | Default shell `/bin/zsh`; preserves `TERM` and `TERM_PROGRAM` |
+| **Copy Mode** | Vi keys (`v` select, `Ctrl + v` rectangle toggle, `y` copy and exit) paired with `tmux-yank` |
+| **Prefix** | Rebound from `Ctrl + b` to `Ctrl + Space` |
 
-### Navigation and pane workflow
+---
 
-- Changes the prefix key to `Ctrl + Space`.
-- Supports pane movement with `Alt + h/j/k/l`.
-- Supports pane movement with `Alt + Arrow` keys.
-- Switches windows with `Shift + Left/Right`.
-- Switches windows with `Alt + H/L`.
-- Jumps directly to windows `1` through `9` with `Alt + 1..9`.
-- Splits panes in the current pane directory with `Prefix + "` and `Prefix + %`.
-- Swaps windows left and right with repeatable `Prefix + <` and `Prefix + >`.
+## Repository Structure
 
-### Copy mode
+| Path | Description |
+| :---: | :---: |
+| `tmux.conf` | Main configuration (options, keybinds, plugins, popup tuning, theme init) |
+| `KEYMAPS.md` | Full reference table of configured keybindings |
+| `bimbok-theme/theme.tmux` | Status line, pane borders, window tabs, and widget layout |
+| `bimbok-theme/src/` | Theme scripts (`themes.sh`, `custom-number.sh`, `git-status.sh`, `wb-git-status.sh`, `battery-widget.sh`, `datetime-widget.sh`) |
+| `Sample/` | Local preview screenshots |
 
-- Uses vi keys in copy mode.
-- `v` starts selection.
-- `Ctrl + v` toggles rectangle selection.
-- `y` copies the selection and exits copy mode.
-- `tmux-yank` is enabled for clipboard-friendly yanking.
-
-### Plugin-backed features
-
-- `tmux-plugins/tpm` for plugin management.
-- `tmux-plugins/tmux-censible` for sensible tmux defaults.
-- `christoomey/vim-tmux-navigator` for Vim/tmux navigation integration.
-- `tmux-plugins/tmux-yank` for easier copy/yank behavior.
-- `omerxx/tmux-sessionx` bound to `Prefix + o`.
-- `azorng/tmux-smooth-scroll` with `quad` easing and mouse scrolling enabled.
-- `jtmcginty/tmux-session-dots` for session indicators.
-- `joshmedeski/tmux-nerd-font-window-name` for Nerd Font-based window naming.
-- `omerxx/tmux-floax` with menu bound to `Prefix + P`.
-- `wfxr/tmux-fzf-url#legacy` for fzf URL picking.
-
-### Floax popup settings
-
-- Popup size is `80%` width by `80%` height.
-- Changes to the current pane path before opening.
-- Uses the session name `floax-terminal`.
-- Uses the title `floax`.
-- Sets border color to `magenta` and text color to `blue`.
-
-### SessionX settings
-
-- Bound to `Prefix + o`.
-- Popup size is `75%` width by `85%` height.
-- Uses `zoxide` mode.
-- Keeps the current session visible in the picker.
-- Enables previews.
+---
 
 ## Custom Theme
 
-The status line is driven by [`bimbok-theme/theme.tmux`](bimbok-theme/theme.tmux) and the scripts in [`bimbok-theme/src/`](bimbok-theme/src).
+Driven by [`bimbok-theme/theme.tmux`](bimbok-theme/theme.tmux) and scripts in [`bimbok-theme/src/`](bimbok-theme/src).
 
-### Theme behavior
+| Section | Details |
+| :---: | :---: |
+| **Color Source** | Loads `~/.cache/matugen-tmux-colors.sh` when present; falls back to built-in Gruvbox-style defaults (`#282828` / `#ebdbb2` / `#b8bb26` / `#d3869b` / `#fb4934` / `#fabd2f`) |
+| **Background & Borders** | Transparent status bar (`@gruvbox-tmux_transparent 1`), double pane borders, bold purple active border, pane border status enabled |
+| **ID Styles** | Window IDs `arabic`, pane IDs `super`, zoomed pane IDs `dsquare` |
+| **Left Status** | Rounded left cap, prefix-active indicator icon, and current session name |
+| **Window Tabs** | SSH-aware icon switching, formatted window/pane/zoom indicators, separated by `|` |
+| **Git Widget** | [`git-status.sh`](bimbok-theme/src/git-status.sh): branch, changed/untracked files, insertions/deletions, clean/dirty/ahead/remote-diff status |
+| **Workboard Widget** | [`wb-git-status.sh`](bimbok-theme/src/wb-git-status.sh): GitHub/GitLab provider icon, PR/MR, review request, issue, and bug counts |
+| **Battery Widget** | [`battery-widget.sh`](bimbok-theme/src/battery-widget.sh): percentage, charging state icon, device `BAT0`, low threshold `25` |
+| **Time Widget** | [`datetime-widget.sh`](bimbok-theme/src/datetime-widget.sh): 24-hour clock (hide by setting `@gruvbox-tmux_show_time 0`) |
 
-- Uses colors from `~/.cache/matugen-tmux-colors.sh` when that file exists.
-- Falls back to built-in colors if the Matugen cache is missing.
-- Uses a transparent background because `@gruvbox-tmux_transparent` is set to `1`.
-- Uses `arabic` formatting for window IDs.
-- Uses `super` formatting for pane IDs.
-- Uses `dsquare` formatting for zoomed pane IDs.
-- Uses double pane borders and shows pane borders in the status area.
-- Highlights the active pane border in bold purple.
+---
 
-### Left status
+## Plugins
 
-- Shows a rounded left segment.
-- Shows a different icon when the tmux prefix is active.
-- Displays the current session name.
+Managed via [TPM](https://github.com/tmux-plugins/tpm).
 
-### Window tabs
+| Plugin | Purpose |
+| :---: | :---: |
+| `tmux-plugins/tpm` | Plugin manager (`Prefix + I` install, `Prefix + U` update, `Prefix + Alt + u` clean) |
+| `tmux-plugins/tmux-censible` | Sensible tmux baseline defaults |
+| `christoomey/vim-tmux-navigator` | Seamless navigation between Vim/Neovim and tmux panes |
+| `tmux-plugins/tmux-yank` | System clipboard copy integration |
+| `omerxx/tmux-sessionx` | `fzf` session manager (`Prefix + o`, `75% x 85%`, `zoxide` mode, previews, current session shown) |
+| `omerxx/tmux-floax` | Floating popup terminal (`Prefix + P`, `80% x 80%`, `floax-terminal`, follows pane path, magenta/blue styling) |
+| `azorng/tmux-smooth-scroll` | Smooth scrolling (`quad` easing, mouse scroll enabled) |
+| `jtmcginty/tmux-session-dots` | Session indicator dots |
+| `joshmedeski/tmux-nerd-font-window-name` | Nerd Font icons for window names |
+| `wfxr/tmux-fzf-url#legacy` | `fzf` URL picker (`Prefix + u`) |
 
-- Shows a different icon when the active pane is running `ssh`.
-- Shows custom formatted window numbers.
-- Shows pane IDs for normal windows.
-- Shows a zoom indicator when a window is zoomed.
-- Uses a `|` separator between windows.
-
-### Right status widgets
-
-- Git widget from [`git-status.sh`](bimbok-theme/src/git-status.sh):
-  - current branch
-  - changed file count
-  - insertion count
-  - deletion count
-  - untracked file count
-  - clean / dirty / ahead / remote-diff status icon
-- Workboard widget from [`wb-git-status.sh`](bimbok-theme/src/wb-git-status.sh):
-  - GitHub or GitLab provider icon
-  - pull request / merge request count
-  - review request count
-  - assigned issue count
-  - assigned bug count
-- Battery widget from [`battery-widget.sh`](bimbok-theme/src/battery-widget.sh):
-  - battery percentage
-  - charging/discharging/full state icon
-  - low battery threshold set to `25`
-  - battery device set to `BAT0`
-- Time widget from [`datetime-widget.sh`](bimbok-theme/src/datetime-widget.sh):
-  - 24-hour time by default
-  - hidden only if `@gruvbox-tmux_show_time` is explicitly set to `0`
+---
 
 ## Keymaps
 
-Full keymap table: [`KEYMAPS.md`](KEYMAPS.md)
+Full reference table: [`KEYMAPS.md`](KEYMAPS.md).
 
-Important bindings:
+| Binding | Action | Mode |
+| :---: | :---: | :---: |
+| `Ctrl + Space` | Prefix key | Global |
+| `Prefix + r` | Reload `tmux.conf` | Prefix |
+| `Prefix + z` | Toggle status bar visibility | Prefix |
+| `Alt + h / j / k / l` | Move between panes | No-prefix |
+| `Alt + Left / Down / Up / Right` | Move between panes | No-prefix |
+| `Shift + Left / Right` or `Alt + H / L` | Previous / next window | No-prefix |
+| `Alt + 1..9` | Jump to window `1` through `9` | No-prefix |
+| `Prefix + "` / `Prefix + %` | Horizontal / vertical split in current directory | Prefix |
+| `Prefix + <` / `Prefix + >` | Swap window left / right (repeatable) | Prefix |
+| `Prefix + o` | Open SessionX popup | Prefix |
+| `Prefix + P` | Open Floax menu | Prefix |
+| `v` / `Ctrl + v` / `y` | Begin selection / rectangle toggle / yank and exit | Copy-mode (vi) |
 
-- `Ctrl + Space`: tmux prefix
-- `Prefix + r`: reload config
-- `Alt + h/j/k/l`: move between panes
-- `Alt + Left/Right/Up/Down`: move between panes
-- `Shift + Left/Right`: previous/next window
-- `Alt + H/L`: previous/next window
-- `Alt + 1..9`: jump to window number
-- `Prefix + "`: horizontal split in current directory
-- `Prefix + %`: vertical split in current directory
-- `Prefix + <` / `Prefix + >`: move window left/right
-- `Prefix + o`: SessionX popup
-- `Prefix + P`: Floax menu
+---
 
 ## Requirements
 
-- `tmux`
-- `zsh`
-- [TPM](https://github.com/tmux-plugins/tpm)
-- A Nerd Font for the icons used by the theme and window names
-- `git`
-- `bc`
-- `awk`, `grep`, `sed`, `stat`
-- `jq` if you want the GitHub workboard widget
-- `gh` for GitHub workboard data
-- `glab` for GitLab workboard data
-- `zoxide` for the configured SessionX mode
-- optional: Matugen cache at `~/.cache/matugen-tmux-colors.sh` for dynamic colors
+| Category | Packages / Tools |
+| :---: | :---: |
+| **Core** | `tmux`, `zsh`, [TPM](https://github.com/tmux-plugins/tpm), a Nerd Font |
+| **Theme Helpers** | `git`, `bc`, `awk`, `grep`, `sed`, `stat` |
+| **Optional Widgets** | `jq`, `gh` (GitHub workboard), `glab` (GitLab workboard) |
+| **SessionX & Colors** | `zoxide`, `~/.cache/matugen-tmux-colors.sh` (optional dynamic palette) |
 
-## Install
+---
 
-1. Clone or copy this repo to `~/.config/tmux`.
-2. Install TPM at `~/.tmux/plugins/tpm`.
-3. Start tmux.
-4. Press `Ctrl + Space`, then `Shift + I` to install plugins.
-5. Reload with `Ctrl + Space`, then `r`.
+## Installation
+
+Clone the `arch` branch into `~/.config/tmux` and install TPM.
+
+</div>
+
+```bash
+git clone -b arch https://github.com/Bimbok/tmux.git ~/.config/tmux
+git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+```
+
+<div align="center">
+
+Start `tmux`, press `Ctrl + Space` then `Shift + I` to install plugins, and reload anytime with `Ctrl + Space` then `r` (or directly from the shell below).
+
+</div>
+
+```bash
+tmux source-file ~/.config/tmux/tmux.conf
+```
+
+<div align="center">
+
+---
 
 ## Notes
 
-- The README only documents features that are present in the current `tmux.conf` and custom theme scripts.
-- The screenshots above replace the old remote image embed and now use the local files in `Sample/`.
-- The git widget script expects `bimbok-theme/lib/coreutils-compat.sh`; if that helper is missing in your local setup, that widget may need a small fix.
+| Item | Detail |
+| :---: | :---: |
+| **Git Widget Helper** | `bimbok-theme/src/git-status.sh` sources `bimbok-theme/lib/coreutils-compat.sh`; if that file is absent, the widget may require a small adjustment |
+| **Dynamic Colors** | Without `~/.cache/matugen-tmux-colors.sh`, `themes.sh` falls back to built-in Gruvbox-style colors |
+| **Local Screenshots** | Preview images are stored locally under `Sample/` |
+
+---
+
+[Tmux Manual](https://github.com/tmux/tmux/wiki) | [TPM Documentation](https://github.com/tmux-plugins/tpm)
+
+</div>
